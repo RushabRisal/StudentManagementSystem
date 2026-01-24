@@ -9,5 +9,7 @@ namespace StudentSystem.IRepositories;
 public interface IStudent<T>
 {
     void  CreateStudent(T user);
-    // T GetAll();     
+    List<T> GetAll();
+    List<T> GetById(int id);
+    bool DeleteStudentById(int id);
 }

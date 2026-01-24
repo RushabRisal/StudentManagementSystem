@@ -30,4 +30,27 @@ public class StudentRepository: IStudent<StudentContract>
             Console.WriteLine("Failed to add Student");
 
     }
+    public List<StudentContract> GetAll()
+    {
+        string query = @"SELECT * FROM dbo.StudentSystem";
+        List<StudentContract> students;
+        students = _dbQueries.GetStudent(query);
+        if(students == null) return [];
+        return students;
+    }
+    public List<StudentContract> GetById(int id)
+    {
+        string query = @"SELECT * FROM dbo.StudentSystem WHERE Id = @Id";
+        List<StudentContract> students;
+        students = _dbQueries.GetStudent(query,id);
+        if(students == null) return [];
+        return students;
+    }
+    public bool DeleteStudentById(int id)
+    {
+        string query = @"DELETE FROM dbo.StudentSystem WHERE Id = @Id";
+        bool resp = _dbQueries.DeleteStudent(query,id);
+        if(resp) return true;
+        return false;
+    }
 }

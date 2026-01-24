@@ -8,6 +8,7 @@
 */
 using Microsoft.Data.SqlClient;
 using StudentSystem.Contract;
+using StudentSystem.IRepositories;
 namespace StudentSystem.utils;
 
 public class DbQueries
@@ -16,7 +17,7 @@ public class DbQueries
     private readonly SqlConnectionStringBuilder _builder;
     public DbQueries()
     {
-        _builder = new();
+        _builder = [];
         _builder["Data Source"] = "localhost";
         _builder["Database"] = "StudentManagement";
         _builder["Integrated Security"] = true;
@@ -34,6 +35,85 @@ public class DbQueries
         command.Parameters.AddWithValue("@Age", user.Age);
         command.Parameters.AddWithValue("@Sem", user.Sem);
         command.Parameters.AddWithValue("@Contact", user.Contact);
+        try
+        {
+            conn.Open();
+            command.ExecuteNonQuery();
+            return true;
+        }catch(Exception error)
+        {
+            Console.WriteLine(error.Message);
+        }
+        return false;
+    }
+    public List<StudentContract> GetStudent(string query)
+    {
+        using SqlConnection conn = new(ConnectionString);
+        SqlCommand command = new(query,conn);
+        try
+        {
+            conn.Open();
+            SqlDataReader reader = command.ExecuteReader();
+            List<StudentContract> students = [];
+            while (reader.Read())
+            {
+                students.Add
+                (new StudentContract{
+                    Id = reader.GetInt32(reader.GetOrdinal("Id")),
+                    FirstName = reader.GetString(reader.GetOrdinal("FirstName")),
+                    MiddleName = reader.GetString(reader.GetOrdinal("MiddleName")),
+                    LastName = reader.GetString(reader.GetOrdinal("LastName")),
+                    Age = reader.GetInt32(reader.GetOrdinal("Age")),
+                    Sem = reader.GetInt32(reader.GetOrdinal("Sem")),
+                    Contact = reader.GetString(reader.GetOrdinal("Contact"))
+                });
+            }
+            reader.Close();
+            return students;
+        }catch(Exception error)
+        {
+            Console.WriteLine(error.Message);
+        }
+        return [];
+    }
+    public List<StudentContract> GetStudent(string query,int id)
+    {
+        using SqlConnection conn =new(ConnectionString);
+        SqlCommand command = new(query,conn);
+        command.Parameters.AddWithValue("@Id",id);
+        try
+        {
+            List<StudentContract> students = [];
+            conn.Open();
+            SqlDataReader reader = command.ExecuteReader();
+            while (reader.Read())
+            {
+                students.Add(
+                    new StudentContract
+                    {
+                        Id = reader.GetInt32(reader.GetOrdinal("Id")),
+                        FirstName = reader.GetString(reader.GetOrdinal("FirstName")),
+                        MiddleName = reader.GetString(reader.GetOrdinal("MiddleName")),
+                        LastName = reader.GetString(reader.GetOrdinal("LastName")),
+                        Age = reader.GetInt32(reader.GetOrdinal("Age")),
+                        Sem = reader.GetInt32(reader.GetOrdinal("Sem")),
+                        Contact = reader.GetString(reader.GetOrdinal("Contact"))
+                    }
+                );   
+            }
+            reader.Close();
+            return students;
+        }catch(Exception error)
+        {
+            Console.WriteLine("error:"+error.Message);
+        }
+        return [];
+    }
+    public Boolean DeleteStudent(string query,int id)
+    {
+        using SqlConnection conn = new(ConnectionString);
+        SqlCommand command = new(query,conn);
+        command.Parameters.AddWithValue("@Id",id);
         try
         {
             conn.Open();
