@@ -46,6 +46,15 @@ public class StudentRepository: IStudent<StudentContract>
         if(students == null) return [];
         return students;
     }
+    public bool UpdateUser(int id,StudentContract user)
+    {
+        string query = @"UPDATE dbo.StudentSystem
+                         SET Id = @id, FirstName = @firstName, MiddleName = @middleName, LastName = @lastName, Age = @age, Sem = @sem, Contact = @contact
+                         WHERE Id = @id";
+        var resp = _dbQueries.UpdateStudent(query,user);
+        if(!resp) return false;
+        return true;
+    }
     public bool DeleteStudentById(int id)
     {
         string query = @"DELETE FROM dbo.StudentSystem WHERE Id = @Id";

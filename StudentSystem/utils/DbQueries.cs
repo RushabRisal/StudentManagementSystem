@@ -8,7 +8,6 @@
 */
 using Microsoft.Data.SqlClient;
 using StudentSystem.Contract;
-using StudentSystem.IRepositories;
 namespace StudentSystem.utils;
 
 public class DbQueries
@@ -108,6 +107,28 @@ public class DbQueries
             Console.WriteLine("error:"+error.Message);
         }
         return [];
+    }
+    public Boolean UpdateStudent(string query, StudentContract user)
+    {
+        using SqlConnection conn = new(ConnectionString);
+        SqlCommand command = new(query,conn);
+        command.Parameters.AddWithValue("@id",user.Id);
+        command.Parameters.AddWithValue("@firstName",user.FirstName);
+        command.Parameters.AddWithValue("@middleName",user.MiddleName);
+        command.Parameters.AddWithValue("@lastName",user.LastName);
+        command.Parameters.AddWithValue("@age",user.Age);
+        command.Parameters.AddWithValue("@sem",user.Sem);
+        command.Parameters.AddWithValue("@contact",user.Contact);
+        try
+        {  
+           conn.Open();
+           command.ExecuteNonQuery();
+           return true; 
+        }catch(Exception error)
+        {
+            Console.WriteLine(error.Message);
+        }
+        return false;
     }
     public Boolean DeleteStudent(string query,int id)
     {
